@@ -42,6 +42,11 @@ const TONE_MAP: Record<string, StatusTone> = {
   // freelancers
   AVAILABLE: "green",
   BOOKED: "amber",
+  // calendar
+  MEETING: "cyan",
+  SHOOT: "green",
+  CALL: "amber",
+  DEADLINE: "red",
 };
 
 export function statusTone(status: string | null | undefined): StatusTone {

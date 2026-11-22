@@ -38,6 +38,7 @@ model User {
   clientsAssigned    Client[]           @relation("ClientAssignedTeamMember")
   sessions           Session[]
   leadsOwned         Lead[]             @relation("LeadOwner")
+  calendarEvents     CalendarEvent[]    @relation("CalendarEventCreator")
 }
 
 model Session {
@@ -121,6 +122,7 @@ model Client {
   contracts   Contract[]
   invoices    Invoice[]
   activityLogs ActivityLog[]
+  calendarEvents CalendarEvent[]
 }
 
 model ClientContact {
@@ -159,6 +161,7 @@ model Project {
   documents   Document[]
   milestones  Milestone[]
   invoices    Invoice[]
+  calendarEvents CalendarEvent[]
 }
 
 model ProjectAssignee {
@@ -402,6 +405,29 @@ model Freelancer {
   notes           String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+}
+
+// ---------- Calendar ----------
+// A shared booking calendar every logged-in user can see — shoots,
+// meetings, calls, deadlines, anything bookable on a specific day.
+
+model CalendarEvent {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  date        DateTime // the day this is on (time-of-day ignored for the grid)
+  startTime   String? // free text, e.g. "14:00"
+  endTime     String?
+  type        String    @default("OTHER") // MEETING | SHOOT | CALL | DEADLINE | OTHER
+  location    String?
+  clientId    String?
+  client      Client?   @relation(fields: [clientId], references: [id])
+  projectId   String?
+  project     Project?  @relation(fields: [projectId], references: [id])
+  createdById String?
+  createdBy   User?     @relation("CalendarEventCreator", fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }
 
 // ---------- Activity, notifications, settings ----------
