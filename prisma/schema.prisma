@@ -39,6 +39,7 @@ model User {
   sessions           Session[]
   leadsOwned         Lead[]             @relation("LeadOwner")
   calendarEvents     CalendarEvent[]    @relation("CalendarEventCreator")
+  campaignsCreated   Campaign[]         @relation("CampaignCreator")
 }
 
 model Session {
@@ -123,6 +124,7 @@ model Client {
   invoices    Invoice[]
   activityLogs ActivityLog[]
   calendarEvents CalendarEvent[]
+  campaigns   Campaign[]
 }
 
 model ClientContact {
@@ -426,6 +428,25 @@ model CalendarEvent {
   project     Project?  @relation(fields: [projectId], references: [id])
   createdById String?
   createdBy   User?     @relation("CalendarEventCreator", fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// ---------- Campaigns ----------
+// Campaign ideas you can draft, assign to a client, and track.
+
+model Campaign {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  type        String    @default("OTHER") // SOCIAL_MEDIA | OFFLINE | EMAIL | INFLUENCER | PAID_ADS | CONTENT | EVENT | OTHER
+  status      String    @default("IDEA") // IDEA | PLANNED | ACTIVE | PAUSED | COMPLETED
+  clientId    String?
+  client      Client?   @relation(fields: [clientId], references: [id])
+  startDate   DateTime?
+  endDate     DateTime?
+  createdById String?
+  createdBy   User?     @relation("CampaignCreator", fields: [createdById], references: [id])
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 }

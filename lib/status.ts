@@ -47,6 +47,10 @@ const TONE_MAP: Record<string, StatusTone> = {
   SHOOT: "green",
   CALL: "amber",
   DEADLINE: "red",
+  // campaigns
+  IDEA: "neutral",
+  PLANNED: "cyan",
+  PAUSED: "amber",
 };
 
 export function statusTone(status: string | null | undefined): StatusTone {

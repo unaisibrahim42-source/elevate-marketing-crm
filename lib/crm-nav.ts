@@ -10,6 +10,7 @@ import {
   Handshake,
   TrendingUp,
   Clapperboard,
+  Megaphone,
   Settings,
 } from "lucide-react";
 
@@ -25,6 +26,7 @@ export const CRM_NAV = [
   { href: "/crm/partners", label: "Partners", icon: Handshake },
   { href: "/crm/leads", label: "Leads", icon: TrendingUp },
   { href: "/crm/freelancers", label: "Freelancers", icon: Clapperboard },
+  { href: "/crm/campaigns", label: "Campaigns", icon: Megaphone },
   { href: "/crm/settings", label: "Settings", icon: Settings },
 ] as const;
 
