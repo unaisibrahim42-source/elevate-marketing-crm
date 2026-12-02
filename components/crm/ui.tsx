@@ -17,17 +17,27 @@ export function StatCard({
 }) {
   const toneColor = tone
     ? { green: "var(--crm-green)", red: "var(--crm-red)", amber: "var(--crm-amber)", cyan: "var(--crm-cyan)" }[tone]
-    : "var(--crm-text)";
+    : "var(--crm-text-dim)";
 
   const content = (
-    <div className="crm-panel p-4 flex flex-col gap-2 h-full hover:border-[var(--crm-border-strong)] transition-colors">
-      <div className="flex items-center justify-between">
-        <p className="crm-label">{label}</p>
-        {Icon && <Icon size={14} style={{ color: "var(--crm-text-faint)" }} />}
+    <div
+      className="crm-panel p-4 flex items-center gap-3.5 h-full hover:border-[var(--crm-border-strong)] transition-colors"
+      style={{ borderLeft: `2px solid ${tone ? toneColor : "var(--crm-border)"}` }}
+    >
+      {Icon && (
+        <div
+          className="h-9 w-9 rounded-lg flex items-center justify-center shrink-0"
+          style={{ background: tone ? `color-mix(in srgb, ${toneColor} 14%, transparent)` : "var(--crm-panel-raised)" }}
+        >
+          <Icon size={16} style={{ color: toneColor }} />
+        </div>
+      )}
+      <div className="min-w-0">
+        <p className="text-xl font-bold crm-heading leading-tight" style={{ color: toneColor }}>
+          {value}
+        </p>
+        <p className="crm-label truncate">{label}</p>
       </div>
-      <p className="text-2xl font-bold crm-heading" style={{ color: toneColor }}>
-        {value}
-      </p>
     </div>
   );
 

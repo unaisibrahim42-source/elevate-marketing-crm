@@ -73,3 +73,13 @@ export const toneClass: Record<StatusTone, string> = {
   neutral: "crm-badge-neutral",
   cyan: "crm-badge-cyan",
 };
+
+// Solid dot color per tone — for compact event markers (e.g. the calendar's
+// day-cell time slots), where a full badge pill takes up too much room.
+export const toneDotColor: Record<StatusTone, string> = {
+  green: "var(--crm-green)",
+  red: "var(--crm-red)",
+  amber: "var(--crm-amber)",
+  neutral: "var(--crm-neutral)",
+  cyan: "var(--crm-cyan)",
+};

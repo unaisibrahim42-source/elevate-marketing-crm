@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { Panel, EmptyState } from "@/components/crm/ui";
-import { statusTone, toneClass } from "@/lib/status";
-import { formatUKDate } from "@/lib/dates";
+import { statusTone, toneClass, toneDotColor } from "@/lib/status";
+import { formatUKDate, formatTimeLabel } from "@/lib/dates";
 import { createEventAction, deleteEventAction } from "@/lib/actions/calendar-actions";
 
 const EVENT_TYPES = ["MEETING", "SHOOT", "CALL", "DEADLINE", "OTHER"];
@@ -98,7 +98,7 @@ export default async function CalendarPage({
               <Link
                 key={i}
                 href={`/crm/calendar?year=${year}&month=${month}&selected=${key}`}
-                className="p-1.5 flex flex-col gap-1 min-h-20 sm:min-h-24"
+                className="p-1.5 flex flex-col gap-1 min-h-24 sm:min-h-28"
                 style={{
                   opacity: isCurrentMonth ? 1 : 0.35,
                   background: "var(--crm-panel-raised)",
@@ -112,14 +112,25 @@ export default async function CalendarPage({
                   {d.getDate()}
                 </span>
                 <div className="flex flex-col gap-0.5 overflow-hidden">
-                  {dayEvents.slice(0, 2).map((e) => (
-                    <span key={e.id} className={`crm-badge ${toneClass[statusTone(e.type)]} truncate block`} style={{ fontSize: "9px", padding: "0 0.3rem" }}>
-                      {e.title}
-                    </span>
+                  {dayEvents.slice(0, 4).map((e) => (
+                    <div key={e.id} className="flex items-center gap-1 min-w-0">
+                      <span
+                        className="w-1.5 h-1.5 rounded-full shrink-0"
+                        style={{ background: toneDotColor[statusTone(e.type)] }}
+                      />
+                      {e.startTime && (
+                        <span className="shrink-0" style={{ fontSize: "9px", color: "var(--crm-text-faint)" }}>
+                          {formatTimeLabel(e.startTime)}
+                        </span>
+                      )}
+                      <span className="truncate" style={{ fontSize: "9px", color: "var(--crm-text-dim)" }}>
+                        {e.title}
+                      </span>
+                    </div>
                   ))}
-                  {dayEvents.length > 2 && (
+                  {dayEvents.length > 4 && (
                     <span className="text-[9px]" style={{ color: "var(--crm-text-faint)" }}>
-                      +{dayEvents.length - 2} more
+                      +{dayEvents.length - 4} more
                     </span>
                   )}
                 </div>
@@ -144,7 +155,13 @@ export default async function CalendarPage({
                     <span className={`crm-badge ${toneClass[statusTone(e.type)]}`}>{e.type.replace("_", " ")}</span>
                   </div>
                   <p className="text-xs mt-1" style={{ color: "var(--crm-text-faint)" }}>
-                    {[e.startTime && e.endTime ? `${e.startTime}–${e.endTime}` : e.startTime, e.location, e.client?.businessName]
+                    {[
+                      e.startTime && e.endTime
+                        ? `${formatTimeLabel(e.startTime)}–${formatTimeLabel(e.endTime)}`
+                        : formatTimeLabel(e.startTime),
+                      e.location,
+                      e.client?.businessName,
+                    ]
                       .filter(Boolean)
                       .join(" · ") || "No time or location set"}
                   </p>

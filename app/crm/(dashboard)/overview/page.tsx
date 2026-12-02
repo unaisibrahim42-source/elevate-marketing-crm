@@ -18,12 +18,31 @@ import { deriveContractStatus, isAwaitingSignature } from "@/lib/contracts";
 import AnnouncementPanel from "@/components/crm/AnnouncementPanel";
 import NewsPanel from "@/components/crm/NewsPanel";
 import { getSetting } from "@/lib/actions/settings-actions";
+import { getCurrentUser } from "@/lib/auth";
+
+function greeting(hour: number): string {
+  if (hour < 5) return "Burning the midnight oil";
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+function initials(name: string): string {
+  return name
+    .split(" ")
+    .map((p) => p[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
 
 type DashboardPanels = { activity: boolean; deadlines: boolean; clients: boolean; finance: boolean; feed: boolean; news: boolean };
 
 export const dynamic = "force-dynamic";
 
 export default async function OverviewPage() {
+  const user = await getCurrentUser();
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -107,41 +126,82 @@ export default async function OverviewPage() {
     .slice(0, 4);
 
   return (
-    <div className="space-y-6">
-      {/* Top stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatCard label="Active Clients" value={activeClients} icon={Users} href="/crm/clients" />
-        <StatCard label="Active Projects" value={activeProjects} icon={FolderKanban} href="/crm/projects" />
-        <StatCard
-          label="Tasks Due Today"
-          value={tasksDueToday.length}
-          icon={Clock3}
-          tone={tasksDueToday.length > 0 ? "amber" : undefined}
-          href="/crm/tasks?view=today"
-        />
-        <StatCard
-          label="Overdue Tasks"
-          value={tasksOverdue.length}
-          icon={AlertTriangle}
-          tone={tasksOverdue.length > 0 ? "red" : undefined}
-          href="/crm/tasks?view=overdue"
-        />
-        <StatCard label="Revenue This Month" value={formatPence(revenueThisMonth)} icon={Wallet} tone="green" href="/crm/finance" />
-        <StatCard
-          label="Outstanding Balance"
-          value={formatPence(outstandingTotal)}
-          icon={Receipt}
-          tone={outstandingTotal > 0 ? "amber" : undefined}
-          href="/crm/finance"
-        />
-        <StatCard label="Contracts In Effect" value={contractsActive} icon={FileSignature} tone="green" href="/crm/documents?tab=contracts" />
-        <StatCard
-          label="Awaiting Signature"
-          value={contractsAwaiting}
-          icon={CalendarClock}
-          tone={contractsAwaiting > 0 ? "amber" : undefined}
-          href="/crm/documents?tab=contracts"
-        />
+    <div className="space-y-7">
+      {/* Greeting header */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="crm-label mb-1">
+            {now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
+          </p>
+          <h1 className="crm-heading text-2xl" style={{ color: "var(--crm-text)" }}>
+            {greeting(now.getHours())}
+            {user ? `, ${user.name.split(" ")[0]}` : ""}
+          </h1>
+        </div>
+        {(tasksOverdue.length > 0 || tasksDueToday.length > 0) && (
+          <Link
+            href={tasksOverdue.length > 0 ? "/crm/tasks?view=overdue" : "/crm/tasks?view=today"}
+            className="crm-badge"
+            style={{
+              borderColor: tasksOverdue.length > 0 ? "var(--crm-red)" : "var(--crm-amber)",
+              color: tasksOverdue.length > 0 ? "var(--crm-red)" : "var(--crm-amber)",
+            }}
+          >
+            {tasksOverdue.length > 0
+              ? `${tasksOverdue.length} task${tasksOverdue.length === 1 ? "" : "s"} overdue`
+              : `${tasksDueToday.length} task${tasksDueToday.length === 1 ? "" : "s"} due today`}
+          </Link>
+        )}
+      </div>
+
+      {/* Workload */}
+      <div>
+        <p className="crm-label mb-2.5" style={{ color: "var(--crm-text-faint)" }}>
+          Workload
+        </p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <StatCard label="Active Clients" value={activeClients} icon={Users} href="/crm/clients" />
+          <StatCard label="Active Projects" value={activeProjects} icon={FolderKanban} href="/crm/projects" />
+          <StatCard
+            label="Tasks Due Today"
+            value={tasksDueToday.length}
+            icon={Clock3}
+            tone={tasksDueToday.length > 0 ? "amber" : undefined}
+            href="/crm/tasks?view=today"
+          />
+          <StatCard
+            label="Overdue Tasks"
+            value={tasksOverdue.length}
+            icon={AlertTriangle}
+            tone={tasksOverdue.length > 0 ? "red" : undefined}
+            href="/crm/tasks?view=overdue"
+          />
+        </div>
+      </div>
+
+      {/* Finance & documents */}
+      <div>
+        <p className="crm-label mb-2.5" style={{ color: "var(--crm-text-faint)" }}>
+          Finance &amp; Documents
+        </p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <StatCard label="Revenue This Month" value={formatPence(revenueThisMonth)} icon={Wallet} tone="green" href="/crm/finance" />
+          <StatCard
+            label="Outstanding Balance"
+            value={formatPence(outstandingTotal)}
+            icon={Receipt}
+            tone={outstandingTotal > 0 ? "amber" : undefined}
+            href="/crm/finance"
+          />
+          <StatCard label="Contracts In Effect" value={contractsActive} icon={FileSignature} tone="green" href="/crm/documents?tab=contracts" />
+          <StatCard
+            label="Awaiting Signature"
+            value={contractsAwaiting}
+            icon={CalendarClock}
+            tone={contractsAwaiting > 0 ? "amber" : undefined}
+            href="/crm/documents?tab=contracts"
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -188,9 +248,11 @@ export default async function OverviewPage() {
         {/* Finance snapshot */}
         {panels.finance && (
         <Panel title="Finance Snapshot" className="lg:col-span-1">
-          <div className="space-y-3">
-            <Row label="Received this month" value={formatPence(revenueThisMonth)} tone="green" />
-            <Row label="Received last month" value={formatPence(revenueLastMonth)} />
+          <div className="space-y-3 mb-4">
+            <MonthBar label="This month" value={revenueThisMonth} max={Math.max(revenueThisMonth, revenueLastMonth, 1)} tone="green" />
+            <MonthBar label="Last month" value={revenueLastMonth} max={Math.max(revenueThisMonth, revenueLastMonth, 1)} />
+          </div>
+          <div className="space-y-3 pt-3 border-t" style={{ borderColor: "var(--crm-border)" }}>
             <Row label="Outstanding invoices" value={formatPence(outstandingTotal)} tone={outstandingTotal > 0 ? "amber" : undefined} />
             <Row label="Overdue invoices" value={formatPence(overdueTotal)} tone={overdueTotal > 0 ? "red" : undefined} />
           </div>
@@ -245,9 +307,17 @@ export default async function OverviewPage() {
                   className="crm-panel-raised p-3.5 flex flex-col gap-2 hover:border-[var(--crm-cyan)] transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-semibold truncate" style={{ color: "var(--crm-cyan)" }}>
-                      {c.businessName}
-                    </p>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className="h-7 w-7 rounded-full flex items-center justify-center shrink-0 text-[11px] font-bold"
+                        style={{ background: "var(--crm-panel-raised)", color: "var(--crm-cyan)", border: "1px solid var(--crm-border-strong)" }}
+                      >
+                        {initials(c.businessName)}
+                      </span>
+                      <p className="font-semibold truncate" style={{ color: "var(--crm-cyan)" }}>
+                        {c.businessName}
+                      </p>
+                    </div>
                     <Badge status={c.status} />
                   </div>
                   <p className="text-xs truncate" style={{ color: "var(--crm-text-dim)" }}>
@@ -282,6 +352,26 @@ export default async function OverviewPage() {
         {panels.news && <NewsPanel />}
       </div>
       )}
+    </div>
+  );
+}
+
+function MonthBar({ label, value, max, tone }: { label: string; value: number; max: number; tone?: "green" }) {
+  const color = tone === "green" ? "var(--crm-green)" : "var(--crm-text-dim)";
+  const pct = max > 0 ? Math.max(4, Math.round((value / max) * 100)) : 0;
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-1">
+        <span className="text-xs" style={{ color: "var(--crm-text-dim)" }}>
+          {label}
+        </span>
+        <span className="text-sm font-semibold" style={{ color }}>
+          {formatPence(value)}
+        </span>
+      </div>
+      <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--crm-panel-raised)" }}>
+        <div className="h-full rounded-full" style={{ width: `${pct}%`, background: color }} />
+      </div>
     </div>
   );
 }

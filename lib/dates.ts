@@ -22,6 +22,18 @@ export function formatUKDateTime(date: Date | string | null | undefined): string
   }).format(d);
 }
 
+// "14:05" -> "2:05 PM". Falls back to the raw string if it isn't HH:MM.
+export function formatTimeLabel(time: string | null | undefined): string {
+  if (!time) return "";
+  const match = /^(\d{1,2}):(\d{2})$/.exec(time);
+  if (!match) return time;
+  const hour24 = parseInt(match[1], 10);
+  const minute = match[2];
+  const period = hour24 >= 12 ? "PM" : "AM";
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  return `${hour12}:${minute} ${period}`;
+}
+
 export function isOverdue(date: Date | string | null | undefined): boolean {
   if (!date) return false;
   const d = typeof date === "string" ? new Date(date) : date;
