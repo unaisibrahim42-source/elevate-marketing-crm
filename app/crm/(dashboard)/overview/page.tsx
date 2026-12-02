@@ -128,12 +128,15 @@ export default async function OverviewPage() {
   return (
     <div className="space-y-7">
       {/* Greeting header */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+      <div className="crm-hero flex flex-wrap items-end justify-between gap-3">
+        <span className="crm-hero-mark" aria-hidden="true">
+          ELEVATE
+        </span>
+        <div className="relative">
           <p className="crm-label mb-1">
             {now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
           </p>
-          <h1 className="crm-heading text-2xl" style={{ color: "var(--crm-text)" }}>
+          <h1 className="crm-heading text-3xl" style={{ color: "var(--crm-text)" }}>
             {greeting(now.getHours())}
             {user ? `, ${user.name.split(" ")[0]}` : ""}
           </h1>
@@ -141,7 +144,7 @@ export default async function OverviewPage() {
         {(tasksOverdue.length > 0 || tasksDueToday.length > 0) && (
           <Link
             href={tasksOverdue.length > 0 ? "/crm/tasks?view=overdue" : "/crm/tasks?view=today"}
-            className="crm-badge"
+            className="crm-badge relative"
             style={{
               borderColor: tasksOverdue.length > 0 ? "var(--crm-red)" : "var(--crm-amber)",
               color: tasksOverdue.length > 0 ? "var(--crm-red)" : "var(--crm-amber)",
@@ -185,7 +188,14 @@ export default async function OverviewPage() {
           Finance &amp; Documents
         </p>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <StatCard label="Revenue This Month" value={formatPence(revenueThisMonth)} icon={Wallet} tone="green" href="/crm/finance" />
+          <StatCard
+            label="Revenue This Month"
+            value={formatPence(revenueThisMonth)}
+            icon={Wallet}
+            tone="green"
+            href="/crm/finance"
+            trend={revenueThisMonth === revenueLastMonth ? undefined : revenueThisMonth > revenueLastMonth ? "up" : "down"}
+          />
           <StatCard
             label="Outstanding Balance"
             value={formatPence(outstandingTotal)}

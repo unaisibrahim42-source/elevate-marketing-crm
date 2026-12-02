@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { statusTone, statusLabel, toneClass } from "@/lib/status";
+import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export function StatCard({
@@ -8,34 +9,44 @@ export function StatCard({
   icon: Icon,
   tone,
   href,
+  trend,
 }: {
   label: string;
   value: string | number;
   icon?: LucideIcon;
   tone?: "green" | "red" | "amber" | "cyan";
   href?: string;
+  trend?: "up" | "down";
 }) {
   const toneColor = tone
     ? { green: "var(--crm-green)", red: "var(--crm-red)", amber: "var(--crm-amber)", cyan: "var(--crm-cyan)" }[tone]
     : "var(--crm-text-dim)";
+  const trendColor = trend === "up" ? "var(--crm-green)" : "var(--crm-red)";
+  const TrendIcon = trend === "up" ? ArrowUpRight : ArrowDownRight;
 
   const content = (
     <div
-      className="crm-panel p-4 flex items-center gap-3.5 h-full hover:border-[var(--crm-border-strong)] transition-colors"
-      style={{ borderLeft: `2px solid ${tone ? toneColor : "var(--crm-border)"}` }}
+      className="crm-stat-tile p-4 flex items-center gap-3.5 h-full hover:border-[var(--crm-border-strong)] transition-colors"
+      style={{ "--crm-stat-accent": tone ? toneColor : undefined } as React.CSSProperties}
     >
       {Icon && (
         <div
           className="h-9 w-9 rounded-lg flex items-center justify-center shrink-0"
-          style={{ background: tone ? `color-mix(in srgb, ${toneColor} 14%, transparent)` : "var(--crm-panel-raised)" }}
+          style={{
+            background: tone ? `color-mix(in srgb, ${toneColor} 14%, transparent)` : "var(--crm-panel)",
+            boxShadow: tone ? `0 0 14px color-mix(in srgb, ${toneColor} 30%, transparent)` : "none",
+          }}
         >
           <Icon size={16} style={{ color: toneColor }} />
         </div>
       )}
-      <div className="min-w-0">
-        <p className="text-xl font-bold crm-heading leading-tight" style={{ color: toneColor }}>
-          {value}
-        </p>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5">
+          <p className="text-2xl font-bold crm-heading leading-tight" style={{ color: toneColor }}>
+            {value}
+          </p>
+          {trend && <TrendIcon size={16} className="crm-pulse" style={{ color: trendColor }} />}
+        </div>
         <p className="crm-label truncate">{label}</p>
       </div>
     </div>

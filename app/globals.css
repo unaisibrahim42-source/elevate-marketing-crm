@@ -230,6 +230,73 @@ body {
   background: rgba(255, 255, 255, 0.04);
 }
 
+/* ---------- Overview hero branding ---------- */
+.crm-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  padding: 1.75rem 1.5rem;
+  background: linear-gradient(145deg, #171111 0%, var(--crm-panel) 55%, var(--crm-panel) 100%);
+  border: 1px solid var(--crm-border);
+}
+.crm-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse 650px 420px at 95% -25%, rgba(229, 67, 67, 0.4), transparent 65%),
+    radial-gradient(ellipse 500px 360px at 5% 140%, rgba(229, 67, 67, 0.16), transparent 60%);
+  pointer-events: none;
+}
+.crm-hero-mark {
+  position: absolute;
+  right: -0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 9vw, 7rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(229, 67, 67, 0.45);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+@keyframes crm-pulse-glow {
+  0%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 2px currentColor);
+  }
+  50% {
+    opacity: 0.55;
+    filter: drop-shadow(0 0 10px currentColor);
+  }
+}
+.crm-pulse {
+  animation: crm-pulse-glow 1.6s ease-in-out infinite;
+}
+
+/* ---------- Overview stat tiles (distinct from generic .crm-panel) ---------- */
+.crm-stat-tile {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--crm-panel-raised) 0%, var(--crm-panel) 100%);
+  border: 1px solid var(--crm-border);
+  border-radius: 8px;
+}
+.crm-stat-tile::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--crm-stat-accent, var(--crm-border-strong)), transparent 75%);
+}
+
 .crm-glow-green {
   box-shadow: 0 0 0 1px var(--crm-green), 0 0 16px var(--crm-green-glow);
 }
