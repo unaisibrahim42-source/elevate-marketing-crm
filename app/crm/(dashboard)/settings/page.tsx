@@ -11,6 +11,7 @@ import {
   removeServicePackageAction,
 } from "@/lib/actions/settings-actions";
 import ChangePasswordForm from "@/components/crm/ChangePasswordForm";
+import PushNotificationToggle from "@/components/crm/PushNotificationToggle";
 
 type DashboardPanels = { activity: boolean; deadlines: boolean; clients: boolean; finance: boolean; feed: boolean; news: boolean };
 
@@ -166,6 +167,10 @@ export default async function SettingsPage() {
 
         <Panel title="Change My Password">
           <ChangePasswordForm />
+        </Panel>
+
+        <Panel title="Push Notifications">
+          <PushNotificationToggle />
         </Panel>
       </div>
     </div>

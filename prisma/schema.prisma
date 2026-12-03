@@ -40,6 +40,7 @@ model User {
   leadsOwned         Lead[]             @relation("LeadOwner")
   calendarEvents     CalendarEvent[]    @relation("CalendarEventCreator")
   campaignsCreated   Campaign[]         @relation("CampaignCreator")
+  pushSubscriptions  PushSubscription[]
 }
 
 model Session {
@@ -449,6 +450,20 @@ model Campaign {
   createdBy   User?     @relation("CampaignCreator", fields: [createdById], references: [id])
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+}
+
+// ---------- Push notifications ----------
+// One row per device/browser a user has enabled notifications on
+// (a phone added to Home Screen, a desktop browser, etc).
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
 }
 
 // ---------- Activity, notifications, settings ----------

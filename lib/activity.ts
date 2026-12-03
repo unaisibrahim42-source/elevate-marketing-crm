@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { sendPush } from "@/lib/push";
 
 export async function logActivity(params: {
   userId?: string | null;
@@ -38,4 +39,12 @@ export async function notify(params: {
       relatedEntityId: params.relatedEntityId,
     },
   });
+
+  await sendPush({
+    userId: params.userId,
+    title: params.title,
+    body: params.body,
+    relatedEntityType: params.relatedEntityType,
+    relatedEntityId: params.relatedEntityId,
+  }).catch(() => null);
 }
